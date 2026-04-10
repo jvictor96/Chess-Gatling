@@ -15,7 +15,9 @@ public class BasicSimulation extends Simulation {
 
   // Load VU count from system properties
   // Reference: https://docs.gatling.io/guides/passing-parameters/
-  private static final int vu = Integer.getInteger("vu", 10);
+  private static final int totalUsers = 200;
+  private static final int rampTime = 20;
+
 
   // Define HTTP configuration
   // Reference: https://docs.gatling.io/reference/script/protocols/http/protocol/
@@ -23,36 +25,43 @@ public class BasicSimulation extends Simulation {
       .acceptHeader("application/json");
   // Define scenario
   // Reference: https://docs.gatling.io/reference/script/core/scenario/
-  private static final ScenarioBuilder scenario = scenario("Scenario")
+  private static final ScenarioBuilder scenario = scenario("Pastor")
   .exec(
     http("Challenge")
     .post("/api/v1/player/Suzan/challenge/Michael")
     .body(StringBody("{\"movement\": \"e2e4\"}"))
     .asJson().check(jsonPath("$.id").saveAs("id"))
-  ).pause(1).exec(
+    .check(jsonPath("$.legal").is("true"))
+  ).pause(2).exec(
     http("Move1")
     .post("/api/v1/player/Michael/match/#{id}/move")
     .body(StringBody("{\"movement\": \"a7a6\"}")).asJson()
-  ).pause(1).exec(
+    .check(jsonPath("$.legal").is("true"))
+  ).pause(2).exec(
     http("Move2")
     .post("/api/v1/player/Suzan/match/#{id}/move")
     .body(StringBody("{\"movement\": \"f1c4\"}")).asJson()
-  ).pause(1).exec(
+    .check(jsonPath("$.legal").is("true"))
+  ).pause(2).exec(
     http("Move3")
     .post("/api/v1/player/Michael/match/#{id}/move")
     .body(StringBody("{\"movement\": \"a6a5\"}")).asJson()
-  ).pause(1).exec(
+    .check(jsonPath("$.legal").is("true"))
+  ).pause(2).exec(
     http("Move4")
     .post("/api/v1/player/Suzan/match/#{id}/move")
     .body(StringBody("{\"movement\": \"d1f3\"}")).asJson()
-  ).pause(1).exec(
+    .check(jsonPath("$.legal").is("true"))
+  ).pause(2).exec(
     http("Move5")
     .post("/api/v1/player/Michael/match/#{id}/move")
     .body(StringBody("{\"movement\": \"a5a4\"}")).asJson()
-  ).pause(1).exec(
+    .check(jsonPath("$.legal").is("true"))
+  ).pause(2).exec(
     http("Move6")
     .post("/api/v1/player/Suzan/match/#{id}/move")
     .body(StringBody("{\"movement\": \"f3f7\"}")).asJson()
+    .check(jsonPath("$.winner").is("Suzan"))
   );
 
   // Define assertions
@@ -62,6 +71,8 @@ public class BasicSimulation extends Simulation {
   // Define injection profile and execute the test
   // Reference: https://docs.gatling.io/reference/script/core/injection/
   {
-    setUp(scenario.injectOpen(rampUsers(200).during(20))).assertions(assertion).protocols(httpProtocol);
+    setUp(scenario.injectOpen(rampUsers(totalUsers).during(rampTime)))
+    .assertions(assertion)
+    .protocols(httpProtocol);
   }
 }
